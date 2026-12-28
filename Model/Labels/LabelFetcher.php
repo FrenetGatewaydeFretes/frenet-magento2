@@ -89,8 +89,8 @@ class LabelFetcher
             try {
                 // Tells the customer the code, like a code typed in the order, when the tracking e-mails are on.
                 $this->extras->notifyCustomer()
-                    ? $this->shipper->addTrackingAndNotify($order, $code)
-                    : $this->shipper->addTracking($order, $code);
+                    ? $this->shipper->addTrackingAndNotify($order, $code, $trackingUrl)
+                    : $this->shipper->addTracking($order, $code, $trackingUrl);
             } catch (Throwable $e) {
                 $this->logger->error(
                     'Frenet labels: tracking ' . $code . ' on order ' . $order->getIncrementId() . ': '

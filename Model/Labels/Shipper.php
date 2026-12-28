@@ -9,6 +9,7 @@ declare(strict_types=1);
 
 namespace Frenet\Shipping\Model\Labels;
 
+use Frenet\Shipping\Model\Tracking\TrackUrlWriter;
 use Frenet\Shipping\Model\TrackingSync\InTransit;
 use Magento\Sales\Api\Data\ShipmentTrackCreationInterfaceFactory;
 use Magento\Sales\Api\ShipmentRepositoryInterface;
@@ -38,6 +39,7 @@ class Shipper
      * @param ShipmentRepositoryInterface $shipmentRepository
      * @param InTransit $inTransit
      * @param ShipmentSender $trackSender
+     * @param TrackUrlWriter $trackUrlWriter
      */
     public function __construct(
         private readonly ShipOrderInterface $shipOrder,
@@ -45,7 +47,8 @@ class Shipper
         private readonly TrackFactory $trackFactory,
         private readonly ShipmentRepositoryInterface $shipmentRepository,
         private readonly InTransit $inTransit,
-        private readonly ShipmentSender $trackSender
+        private readonly ShipmentSender $trackSender,
+        private readonly TrackUrlWriter $trackUrlWriter
     ) {
     }
 
@@ -54,11 +57,12 @@ class Shipper
      *
      * @param Order $order
      * @param string $number
+     * @param string $url
      * @return bool False when the code was already there or the order cannot take it.
      */
-    public function addTracking(Order $order, string $number): bool
+    public function addTracking(Order $order, string $number, string $url = ''): bool
     {
-        return $this->done($this->attach($order, $number));
+        return $this->done($this->attach($order, $number, $url));
     }
 
     /**
@@ -66,11 +70,12 @@ class Shipper
      *
      * @param Order $order
      * @param string $number
+     * @param string $url
      * @return bool False when the code was already there or the order cannot take it.
      */
-    public function addTrackingAndNotify(Order $order, string $number): bool
+    public function addTrackingAndNotify(Order $order, string $number, string $url = ''): bool
     {
-        return $this->done($this->attachAndNotify($order, $number));
+        return $this->done($this->attachAndNotify($order, $number, $url));
     }
 
     /**
@@ -80,11 +85,12 @@ class Shipper
      *
      * @param Order $order
      * @param string $number
+     * @param string $url
      * @return string self::SHIPPED, self::ADDED, self::EXISTS or self::NO_SHIPMENT
      */
-    public function attach(Order $order, string $number): string
+    public function attach(Order $order, string $number, string $url = ''): string
     {
-        return $this->put($order, $number, false);
+        return $this->put($order, $number, false, $url);
     }
 
     /**
@@ -92,11 +98,12 @@ class Shipper
      *
      * @param Order $order
      * @param string $number
+     * @param string $url
      * @return string self::SHIPPED, self::ADDED, self::EXISTS or self::NO_SHIPMENT
      */
-    public function attachAndNotify(Order $order, string $number): string
+    public function attachAndNotify(Order $order, string $number, string $url = ''): string
     {
-        return $this->put($order, $number, true);
+        return $this->put($order, $number, true, $url);
     }
 
     /**
@@ -139,9 +146,10 @@ class Shipper
      * @param Order $order
      * @param string $number
      * @param bool $notify
+     * @param string $url
      * @return string
      */
-    private function put(Order $order, string $number, bool $notify): string
+    private function put(Order $order, string $number, bool $notify, string $url): string
     {
         $number = strtoupper(trim($number));
         foreach ($order->getTracksCollection() as $existing) {
@@ -155,8 +163,9 @@ class Shipper
             $track->setCarrierCode('frenetshipping');
             $track->setTitle($title);
             $track->setTrackNumber($number);
-            $this->shipOrder->execute((int) $order->getEntityId(), [], $notify, false, null, [$track]);
+            $shipmentId = $this->shipOrder->execute((int) $order->getEntityId(), [], $notify, false, null, [$track]);
             $this->inTransit->apply((int) $order->getEntityId(), $number);
+            $this->trackUrlWriter->saveOnShipment((int) $shipmentId, $number, $url);
             return self::SHIPPED;
         }
         /** @var Shipment $shipment */
@@ -169,6 +178,7 @@ class Shipper
             ->setCarrierCode('frenetshipping')
             ->setTitle($title)
             ->setNumber($number);
+        $this->trackUrlWriter->apply($track, $url);
         $shipment->addTrack($track);
         $this->shipmentRepository->save($shipment);
         if ($notify) {
