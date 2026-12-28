@@ -277,6 +277,12 @@ class Review
         if (!$address || (string) $address->getPostcode() === '') {
             return (string) __('The order has no shipping address.');
         }
+        if ($this->payload->recipientDocument($order) === '') {
+            return (string) __(
+                'The order has no valid CPF/CNPJ of the recipient: fill in the Tax/VAT number of the customer or the '
+                . 'VAT number of the shipping address.'
+            );
+        }
         if ($package['weight'] <= 0) {
             return (string) __('The products have no weight: fill in the weight to quote.');
         }

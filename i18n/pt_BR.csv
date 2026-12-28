@@ -104,6 +104,8 @@
 "Frenet did not answer (%1).","A Frenet não respondeu (%1)."
 "Fill in the store address (street, city, state and postcode) in Stores > Configuration > General > Store Information: Frenet requires the sender on every label. Nothing was charged.","Preencha o endereço da loja (rua, cidade, estado e CEP) em Lojas > Configuração > Geral > Informações da loja: a Frenet exige o remetente em toda etiqueta. Nada foi cobrado."
 "The order has no shipping address.","O pedido não tem endereço de entrega."
+"The order has no valid CPF/CNPJ of the recipient: fill in the Tax/VAT number of the customer or the VAT number of the shipping address.","O pedido não tem CPF/CNPJ válido do destinatário: preencha o CPF/CNPJ do cliente ou o CPF/CNPJ do endereço de entrega."
+"The order has no valid CPF/CNPJ of the recipient: fill in the Tax/VAT number of the customer or the VAT number of the shipping address. Nothing was created.","O pedido não tem CPF/CNPJ válido do destinatário: preencha o CPF/CNPJ do cliente ou o CPF/CNPJ do endereço de entrega. Nada foi criado."
 "Already has a Frenet shipment.","Já tem envio Frenet."
 "The order cannot be shipped (already shipped, cancelled or on hold).","O pedido não pode ser enviado (já enviado, cancelado ou em espera)."
 "The products have no weight: fill in the weight to quote.","Os produtos não têm peso: preencha o peso para cotar."

@@ -30,6 +30,7 @@ class PayloadBuilder
      * @param AddressMapper $addresses
      * @param FrenetOrderId $orderIds
      * @param NfeKey $nfeKeys
+     * @param TaxDocument $documents
      */
     public function __construct(
         private readonly LabelsConfig $config,
@@ -37,7 +38,8 @@ class PayloadBuilder
         private readonly InvoiceStore $invoices,
         private readonly AddressMapper $addresses,
         private readonly FrenetOrderId $orderIds,
-        private readonly NfeKey $nfeKeys
+        private readonly NfeKey $nfeKeys,
+        private readonly TaxDocument $documents
     ) {
     }
 
@@ -194,6 +196,13 @@ class PayloadBuilder
         if (!$shipping) {
             throw new LocalizedException(__('The order has no shipping address.'));
         }
+        $document = $this->recipientDocument($order);
+        if ($document === '') {
+            throw new LocalizedException(__(
+                'The order has no valid CPF/CNPJ of the recipient: fill in the Tax/VAT number of the customer or the '
+                . 'VAT number of the shipping address. Nothing was created.'
+            ));
+        }
         $items = [];
         foreach ($this->shippableItems($order) as $item) {
             $dimensions = $this->dimensions($item);
@@ -215,7 +224,6 @@ class PayloadBuilder
         $package = $this->package($order);
         $value = round((float) $order->getSubtotal(), 2);
         $created = strtotime((string) $order->getCreatedAt()) ?: time();
-        $document = (string) ($order->getCustomerTaxvat() ?: $shipping->getVatId());
         $payload = [
             'Order' => [
                 'Id' => $this->orderIds->build((string) $order->getIncrementId(), $attempt),
@@ -228,7 +236,7 @@ class PayloadBuilder
                     'Name' => trim($shipping->getFirstname() . ' ' . $shipping->getLastname()),
                     'Email' => (string) $order->getCustomerEmail(),
                     'Phone' => (string) $shipping->getTelephone(),
-                    'Document' => (string) preg_replace('/\D/', '', $document),
+                    'Document' => $document,
                     'Address' => $this->addresses->toFrenet(
                         (array) $shipping->getStreet(),
                         (string) $shipping->getCity(),
@@ -288,6 +296,19 @@ class PayloadBuilder
     public function validInvoiceKey(string $key): bool
     {
         return $key !== '' && $this->nfeKeys->isValid($key);
+    }
+
+    /**
+     * CPF/CNPJ of the recipient (customer Tax/VAT number, else shipping address VAT number), normalized; '' if invalid.
+     *
+     * @param Order $order
+     * @return string
+     */
+    public function recipientDocument(Order $order): string
+    {
+        $shipping = $order->getShippingAddress();
+        $document = (string) ($order->getCustomerTaxvat() ?: ($shipping ? $shipping->getVatId() : ''));
+        return $this->documents->isValid($document) ? $this->documents->normalize($document) : '';
     }
 
     /**
