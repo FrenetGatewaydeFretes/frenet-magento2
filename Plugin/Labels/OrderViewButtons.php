@@ -49,7 +49,10 @@ class OrderViewButtons
             $subject->addButton('frenet_label_print', [
                 'label' => __('Print Frenet label'),
                 'class' => 'frenet-button',
-                'onclick' => sprintf("window.open(%s, '_blank', 'noopener')", json_encode((string) $shipment['label_url'], $flags)),
+                'onclick' => sprintf(
+                    "window.open(%s, '_blank', 'noopener')",
+                    json_encode((string) $shipment['label_url'], $flags)
+                ),
             ], 0, 5);
         } elseif (!$shipment && $this->authorization->isAllowed('Frenet_Shipping::labels_create')) {
             $subject->addButton('frenet_label_create', [
