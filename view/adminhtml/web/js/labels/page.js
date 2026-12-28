@@ -36,9 +36,9 @@ define(['jquery', 'Magento_Ui/js/modal/confirm', 'mage/translate'], function ($,
     }
 
     function ask(message, onYes) {
-        var $content = $('<div/>');
+        var $content = $('<div></div>');
         $.each(String(message).split('\n\n'), function (i, part) {
-            $('<p/>').text(part).appendTo($content);
+            $('<p></p>').text(part).appendTo($content);
         });
         confirm({content: $content.html(), actions: {confirm: onYes}});
     }
@@ -151,13 +151,13 @@ define(['jquery', 'Magento_Ui/js/modal/confirm', 'mage/translate'], function ($,
 
         return function (raw, name) {
             var known = code(raw, name), label = String(name || '').trim() || known,
-                $wrap = $('<span class="frenet-carrier"/>');
+                $wrap = $('<span class="frenet-carrier"></span>');
             if (brand.logos[known]) {
                 return $wrap.append($('<img class="frenet-carrier__logo" height="20" loading="lazy" decoding="async"/>')
                     .attr({src: brand.logos[known], alt: label}));
             }
-            return $wrap.append($('<span class="frenet-carrier__mark" aria-hidden="true"/>').text(initials(label, known))
-                .css('background', color(known))).append($('<span class="frenet-carrier__name"/>').text(label));
+            return $wrap.append($('<span class="frenet-carrier__mark" aria-hidden="true"></span>').text(initials(label, known))
+                .css('background', color(known))).append($('<span class="frenet-carrier__name"></span>').text(label));
         };
     }
 
@@ -262,7 +262,7 @@ define(['jquery', 'Magento_Ui/js/modal/confirm', 'mage/translate'], function ($,
                 }
             });
             $.each(carriers, function (name, c) {
-                $('<li/>').text(name + ': ' + c.n + ' · ' + money(c.t)).appendTo($list);
+                $('<li></li>').text(name + ': ' + c.n + ' · ' + money(c.t)).appendTo($list);
             });
             $form.find('[data-frenet-sum-count]').text(count);
             $form.find('[data-frenet-sum-total]').text(money(total));
@@ -388,10 +388,10 @@ define(['jquery', 'Magento_Ui/js/modal/confirm', 'mage/translate'], function ($,
         function paintRow($r, b) {
             var $cell = $r.find('[data-frenet-dropoff-default]').empty();
             if (b) {
-                $('<strong class="frenet-block"/>').text(label(b)).appendTo($cell);
-                $('<span class="frenet-muted"/>').text(b.address).appendTo($cell);
+                $('<strong class="frenet-block"></strong>').text(label(b)).appendTo($cell);
+                $('<span class="frenet-muted"></span>').text(b.address).appendTo($cell);
             } else {
-                $('<span class="frenet-muted"/>').text(t('none')).appendTo($cell);
+                $('<span class="frenet-muted"></span>').text(t('none')).appendTo($cell);
             }
             $r.find('[data-frenet-dropoff-edit]').prop('disabled', false).text(b ? t('change') : t('choose'));
         }
@@ -417,7 +417,7 @@ define(['jquery', 'Magento_Ui/js/modal/confirm', 'mage/translate'], function ($,
             });
             $branch.empty();
             $.each(shown, function (i, b) {
-                $('<option/>').val(b.id).text(label(b) + (b.address ? ' — ' + b.address : ''))
+                $('<option></option>').val(b.id).text(label(b) + (b.address ? ' — ' + b.address : ''))
                     .prop('selected', b.id === keep).appendTo($branch);
             });
             $count.text(q ? fill(t('shown'), shown.length, points.length)
@@ -487,7 +487,7 @@ define(['jquery', 'Magento_Ui/js/modal/confirm', 'mage/translate'], function ($,
                     defaults[code] = res['default'];
                     paintRow($r, defaults[code]);
                 } else {
-                    $r.find('[data-frenet-dropoff-default]').empty().append($('<span class="frenet-bad"/>').text(res.message || t('error')));
+                    $r.find('[data-frenet-dropoff-default]').empty().append($('<span class="frenet-bad"></span>').text(res.message || t('error')));
                     $r.find('[data-frenet-dropoff-edit]').prop('disabled', false);
                 }
             });
@@ -521,9 +521,9 @@ define(['jquery', 'Magento_Ui/js/modal/confirm', 'mage/translate'], function ($,
                     $editor.find('[data-frenet-dropoff-current]').text(t('current') + ' ' + describe(defaults[code]));
                     $status.text(res.message);
                 } else {
-                    $status.empty().append($('<span class="frenet-bad frenet-block"/>').text(res.message || t('error')));
+                    $status.empty().append($('<span class="frenet-bad frenet-block"></span>').text(res.message || t('error')));
                     if (res.panel) {
-                        $('<a class="frenet-block" target="_blank" rel="noopener"/>').attr('href', res.panel).text(t('panel')).appendTo($status);
+                        $('<a class="frenet-block" target="_blank" rel="noopener"></a>').attr('href', res.panel).text(t('panel')).appendTo($status);
                     }
                 }
                 syncSave();
