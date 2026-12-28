@@ -19,8 +19,8 @@ use Magento\Shipping\Helper\Data as ShippingHelper;
 /** @var ShippingHelper $shippingHelper */
 $shippingHelper = $block->getData('shippingHelper');
 
-/** @var ShipmentTrackingUrls $frenetTrackingUrls */
 $frenetTrackingUrls = $block->getData('frenet_tracking_urls');
+$frenetTrackingUrls = $frenetTrackingUrls instanceof ShipmentTrackingUrls ? $frenetTrackingUrls : null;
 ?>
 <div class="admin__control-table-wrapper">
     <form id="tracking-shipping-form" data-mage-init='{"validation": {}}'>
@@ -61,6 +61,7 @@ $frenetTrackingUrls = $block->getData('frenet_tracking_urls');
                                id="tracking_number"
                                name="number"
                                value="" />
+                        <?php if ($frenetTrackingUrls !== null): ?>
                         <input class="input-text admin__control-text validate-frenet-tracking-url frenet-tracking-url"
                                type="text"
                                id="frenet_tracking_url"
@@ -69,6 +70,7 @@ $frenetTrackingUrls = $block->getData('frenet_tracking_urls');
                                maxlength="<?= (int) $frenetTrackingUrls->getMaxLength() ?>"
                                placeholder="<?= $escaper->escapeHtmlAttr(__('Tracking URL (optional)')) ?>"
                                aria-label="<?= $escaper->escapeHtmlAttr(__('Tracking URL (optional)')) ?>" />
+                        <?php endif; ?>
                     </td>
                     <td class="col-delete last"><?= $block->getSaveButtonHtml() ?></td>
                 </tr>
@@ -98,7 +100,7 @@ $frenetTrackingUrls = $block->getData('frenet_tracking_urls');
                             ) ?>
                         <div id="shipment_tracking_info_response_<?= (int) $_track->getId() ?>"></div>
                         <?php endif; ?>
-                        <?php $frenetUrl = $frenetTrackingUrls->getUrl($_track); ?>
+                        <?php $frenetUrl = $frenetTrackingUrls?->getUrl($_track) ?? ''; ?>
                         <?php if ($frenetUrl !== ''): ?>
                             <a class="frenet-tracking-url-link"
                                href="<?= $escaper->escapeUrl($frenetUrl) ?>"

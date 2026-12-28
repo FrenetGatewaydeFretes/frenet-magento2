@@ -16,9 +16,9 @@ use Magento\Shipping\Block\Adminhtml\Order\Tracking;
  * @var Escaper $escaper
  */
 
-/** @var ShipmentTrackingUrls $frenetTrackingUrls */
 $frenetTrackingUrls = $block->getData('frenet_tracking_urls');
-$frenetUrlField = $frenetTrackingUrls->getFieldName();
+$frenetTrackingUrls = $frenetTrackingUrls instanceof ShipmentTrackingUrls ? $frenetTrackingUrls : null;
+$frenetUrlField = $frenetTrackingUrls?->getFieldName() ?? '';
 ?>
 <?php $scriptString = <<<script
 
@@ -39,7 +39,10 @@ require(['prototype'], function(){
             $('trackingC' + this.index).disabled = false;
             $('trackingT' + this.index).disabled = false;
             $('trackingN' + this.index).disabled = false;
-            $('trackingU' + this.index).disabled = false;
+            var frenetUrl = $('trackingU' + this.index);
+            if (frenetUrl) {
+                frenetUrl.disabled = false;
+            }
             this.bindCarrierOnchange();
         },
         deleteRow : function(event) {
@@ -106,6 +109,7 @@ script;
                    id="trackingN<%- data.index %>"
                    value=""
                    disabled="disabled" />
+            <?php if ($frenetTrackingUrls !== null): ?>
             <input class="input-text admin__control-text validate-frenet-tracking-url frenet-tracking-url"
                    type="text"
                    name="tracking[<%- data.index %>][<?= $escaper->escapeHtmlAttr($frenetUrlField) ?>]"
@@ -115,6 +119,7 @@ script;
                    placeholder="<?= $escaper->escapeHtmlAttr(__('Tracking URL (optional)')) ?>"
                    aria-label="<?= $escaper->escapeHtmlAttr(__('Tracking URL (optional)')) ?>"
                    disabled="disabled" />
+            <?php endif; ?>
         </td>
         <td class="col-delete">
             <button
