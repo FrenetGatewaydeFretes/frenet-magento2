@@ -31,6 +31,7 @@ class ShipmentService
     public const STATUS_AT_DROP_OFF = 18;
     public const PAID = [self::STATUS_PAID, self::STATUS_POSTED, self::STATUS_AT_DROP_OFF];
     public const UNPAID = [self::STATUS_CREATED, self::STATUS_PENDING_PAYMENT, self::STATUS_PAYMENT_FAILED];
+    public const PRINTABLE = [self::STATUS_PAID];
     public const POLL_MAX = 10;
 
     /**

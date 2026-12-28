@@ -140,7 +140,7 @@ $formKey = $block->getFormKey();
                                                 'frenetshipping/labels/cancel',
                                                 ['id' => $r['id']]
                                             )) ?>"
-                                            data-frenet-confirm="<?= $escaper->escapeHtmlAttr($r['can_print']
+                                            data-frenet-confirm="<?= $escaper->escapeHtmlAttr($r['paid']
                                                     ? __(
                                                         'Cancel label %1? Frenet returns %2 to the wallet'
                                                         . ' (usually overnight).',

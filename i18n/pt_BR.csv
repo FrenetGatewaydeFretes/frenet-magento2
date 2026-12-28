@@ -125,6 +125,7 @@
 "Unpaid Frenet shipment %1 deleted.","Envio Frenet %1 (não pago) excluído."
 "Select at least one paid label.","Selecione pelo menos uma etiqueta paga."
 "Frenet did not generate the PDF. Only paid labels can be printed.","A Frenet não gerou o PDF. Só etiquetas pagas podem ser impressas."
+"Frenet did not generate the PDF: %1","A Frenet não gerou o PDF: %1"
 "Created","Criada"
 "Waiting for payment","Aguardando pagamento"
 "Payment failed","Pagamento não concluído"

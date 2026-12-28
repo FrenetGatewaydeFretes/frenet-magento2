@@ -43,15 +43,25 @@ class LabelPrinter
         // Frenet returns the PDF as base64 in "document".
         // phpcs:ignore Magento2.Functions.DiscouragedFunction
         $pdf = $document !== '' ? (string) base64_decode($document, true) : '';
-        if ($pdf === '') {
-            throw new LabelException(__('Frenet did not generate the PDF. Only paid labels can be printed.'));
-        }
-        // Frenet repeats the item of a label it cannot print, so failures are counted per shipment.
         $failed = [];
+        $reasons = [];
         foreach ((array) ($this->reader->field($res, 'items') ?? []) as $item) {
-            if (!empty($this->reader->field((array) $item, 'errors'))) {
-                $failed[(string) $this->reader->field((array) $item, 'shipmentId')] = true;
+            $errors = (array) ($this->reader->field((array) $item, 'errors') ?? []);
+            if ($errors === []) {
+                continue;
             }
+            $failed[(string) $this->reader->field((array) $item, 'shipmentId')] = true;
+            foreach ($errors as $error) {
+                $message = trim((string) ($this->reader->field((array) $error, 'message') ?? ''));
+                if ($message !== '') {
+                    $reasons[$message] = true;
+                }
+            }
+        }
+        if ($pdf === '') {
+            throw new LabelException($reasons === []
+                ? __('Frenet did not generate the PDF. Only paid labels can be printed.')
+                : __('Frenet did not generate the PDF: %1', implode(' ', array_keys($reasons))));
         }
         return ['pdf' => $pdf, 'failed' => count($failed)];
     }

@@ -67,11 +67,12 @@ $pages = $vm->pages();
                     <?php foreach ($data['rows'] as $r): ?>
                         <?php $svc = $carriers->serviceHtml($r['carrier_code'], $r['carrier'], $r['service_code']); ?>
                         <tr>
-                            <td class="is-check"><input type="checkbox"
+                            <td class="is-check"><?php if ($r['can_print']): ?><input type="checkbox"
                                 name="ids[]"
                                 value="<?= $escaper->escapeHtmlAttr($r['id']) ?>"
                                 data-frenet-row
-                                aria-label="<?= $escaper->escapeHtmlAttr(__('Label %1', $r['id'])) ?>"/></td>
+                                aria-label="<?= $escaper->escapeHtmlAttr(__('Label %1', $r['id'])) ?>"/><?php
+                            endif; ?></td>
                             <td class="frenet-code"><?= $escaper->escapeHtml($r['id']) ?></td>
                             <td><?php if ($r['order_url']): ?><a href="<?= $escaper
                                 ->escapeUrl($r['order_url']) ?>">#<?= $escaper

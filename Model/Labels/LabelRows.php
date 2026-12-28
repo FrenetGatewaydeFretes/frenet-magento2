@@ -122,7 +122,8 @@ class LabelRows
                 [ShipmentService::STATUS_CREATED, ShipmentService::STATUS_PENDING_PAYMENT],
                 true
             ),
-            'can_print' => $paid,
+            'paid' => $paid,
+            'can_print' => in_array($status, ShipmentService::PRINTABLE, true),
             'can_cancel' => !in_array($status, LabelStore::GONE, true),
             'date' => (string) ($volume['modifiedOn'] ?? ''),
         ];
