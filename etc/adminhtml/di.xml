@@ -6,6 +6,10 @@
     <type name="Magento\Sales\Block\Adminhtml\Order\View">
         <plugin name="frenet_shipping_labels_order_buttons" type="Frenet\Shipping\Plugin\Labels\OrderViewButtons"/>
     </type>
+    <type name="Magento\Shipping\Controller\Adminhtml\Order\Shipment\AddTrack">
+        <plugin name="frenet_shipping_add_track_url_validation"
+                type="Frenet\Shipping\Plugin\Shipping\AddTrackUrlValidation"/>
+    </type>
     <!-- "Printing" shows only paid labels (paid, posted, at the drop-off point). -->
     <virtualType name="Frenet\Shipping\ViewModel\Labels\PaidLabelsList" type="Frenet\Shipping\ViewModel\Labels\LabelsList">
         <arguments>

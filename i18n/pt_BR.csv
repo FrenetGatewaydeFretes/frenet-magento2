@@ -438,3 +438,6 @@
 "Selected orders","Pedidos selecionados"
 "Selected labels","Etiquetas selecionadas"
 "To pay","A pagar"
+"Tracking URL","Link de rastreio"
+"Tracking URL (optional)","Link de rastreio (opcional)"
+"The tracking URL must be an https:// address with up to %1 characters.","O link de rastreio deve ser um endereço https:// com até %1 caracteres."
