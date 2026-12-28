@@ -1,0 +1,7 @@
+{
+    "sales_shipment_track": {
+        "column": {
+            "frenet_tracking_url": true
+        }
+    }
+}
