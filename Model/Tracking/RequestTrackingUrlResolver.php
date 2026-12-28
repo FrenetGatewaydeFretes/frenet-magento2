@@ -35,28 +35,28 @@ class RequestTrackingUrlResolver
     }
 
     /**
-     * Returns the tracking URL posted for the track, or an empty string when none was typed.
+     * Returns the tracking URL posted for the track, an empty string when it was left blank, or null when not posted.
      *
      * @param ShipmentTrackInterface $track
      *
-     * @return string
+     * @return string|null
      */
-    public function resolve(ShipmentTrackInterface $track): string
+    public function resolve(ShipmentTrackInterface $track): ?string
     {
         $number = trim((string) $track->getTrackNumber());
         $carrier = (string) $track->getCarrierCode();
         if ($number === '') {
-            return '';
+            return null;
         }
 
         $postedNumber = $this->request->getParam('number');
         if ($this->matches($postedNumber, $this->request->getParam('carrier'), $number, $carrier)) {
-            return $this->toText($this->request->getParam(self::FIELD));
+            return $this->fieldValue($this->request->getParam(self::FIELD));
         }
 
         $rows = $this->request->getParam('tracking');
         if (!is_array($rows)) {
-            return '';
+            return null;
         }
 
         foreach ($rows as $row) {
@@ -64,11 +64,11 @@ class RequestTrackingUrlResolver
                 continue;
             }
             if ($this->matches($row['number'] ?? null, $row['carrier_code'] ?? null, $number, $carrier)) {
-                return $this->toText($row[self::FIELD] ?? null);
+                return $this->fieldValue($row[self::FIELD] ?? null);
             }
         }
 
-        return '';
+        return null;
     }
 
     /**
@@ -84,6 +84,18 @@ class RequestTrackingUrlResolver
     private function matches(mixed $postedNumber, mixed $postedCarrier, string $number, string $carrier): bool
     {
         return $this->toText($postedNumber) === $number && $this->toText($postedCarrier) === $carrier;
+    }
+
+    /**
+     * Turns the posted URL into trimmed text, or null when the form did not post the field.
+     *
+     * @param mixed $value
+     *
+     * @return string|null
+     */
+    private function fieldValue(mixed $value): ?string
+    {
+        return $value === null ? null : $this->toText($value);
     }
 
     /**

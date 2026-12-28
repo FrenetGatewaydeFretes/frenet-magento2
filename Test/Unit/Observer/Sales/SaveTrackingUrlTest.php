@@ -90,14 +90,30 @@ class SaveTrackingUrlTest extends TestCase
     }
 
     /**
-     * Confirms the track is left as it is when no URL was typed for it.
+     * Confirms a URL left blank is removed from the track, so a value the form posted with spaces is never saved.
      *
      * @return void
      */
-    public function testShouldLeaveTheTrackAloneWhenNoUrlWasTyped(): void
+    public function testShouldClearTheUrlWhenItWasLeftBlank(): void
     {
+        $track = $this->createStub(Track::class);
         $this->resolver->method('resolve')->willReturn('');
+        $this->trackUrl->expects($this->once())->method('clear')->with($track);
         $this->trackUrl->expects($this->never())->method('set');
+
+        $this->observer->execute($this->event($track));
+    }
+
+    /**
+     * Confirms the track is left as it is when the request did not post a URL for it.
+     *
+     * @return void
+     */
+    public function testShouldLeaveTheTrackAloneWhenNoUrlWasPosted(): void
+    {
+        $this->resolver->method('resolve')->willReturn(null);
+        $this->trackUrl->expects($this->never())->method('set');
+        $this->trackUrl->expects($this->never())->method('clear');
 
         $this->observer->execute($this->event($this->createStub(Track::class)));
     }

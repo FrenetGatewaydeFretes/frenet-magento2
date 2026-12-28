@@ -19,7 +19,7 @@ use Magento\Sales\Api\Data\ShipmentTrackInterface;
 use PHPUnit\Framework\TestCase;
 
 /**
- * Tests how the tracking URL typed in each admin form is matched to the saved track.
+ * Tests how the tracking URL typed in each admin form is matched to the track about to be saved.
  */
 class RequestTrackingUrlResolverTest extends TestCase
 {
@@ -56,7 +56,7 @@ class RequestTrackingUrlResolverTest extends TestCase
                     'number' => 'AA123456789BR',
                     'frenet_tracking_url' => 'https://a.example',
                 ],
-                2 => ['carrier_code' => 'frenetshipping', 'number' => 'BB987654321BR', 'frenet_tracking_url' => ''],
+                2 => ['carrier_code' => 'frenetshipping', 'number' => 'BB987654321BR', 'frenet_tracking_url' => ' '],
                 3 => [
                     'carrier_code' => 'frenetshipping',
                     'number' => 'AA123456789BR',
@@ -73,11 +73,11 @@ class RequestTrackingUrlResolverTest extends TestCase
     }
 
     /**
-     * Confirms nothing is returned for a track the request did not post, such as an older track saved again.
+     * Confirms null is returned for a track the request did not post, such as an older track saved again.
      *
      * @return void
      */
-    public function testShouldReturnNothingWhenTheTrackWasNotPosted(): void
+    public function testShouldReturnNullWhenTheTrackWasNotPosted(): void
     {
         $resolver = new RequestTrackingUrlResolver($this->request([
             'carrier' => 'frenetshipping',
@@ -86,15 +86,30 @@ class RequestTrackingUrlResolverTest extends TestCase
             'tracking' => 'not a list',
         ]));
 
-        $this->assertSame('', $resolver->resolve($this->track('frenetshipping', 'AA123456789BR')));
+        $this->assertNull($resolver->resolve($this->track('frenetshipping', 'AA123456789BR')));
+        $this->assertNull($resolver->resolve($this->track('frenetshipping', '')));
     }
 
     /**
-     * Confirms values that are not text are ignored.
+     * Confirms null is returned when the matching row comes from a form without the tracking URL field.
      *
      * @return void
      */
-    public function testShouldIgnoreTheUrlWhenItIsNotText(): void
+    public function testShouldReturnNullWhenTheFormHasNoUrlField(): void
+    {
+        $resolver = new RequestTrackingUrlResolver($this->request([
+            'tracking' => [['carrier_code' => 'frenetshipping', 'number' => 'AA123456789BR']],
+        ]));
+
+        $this->assertNull($resolver->resolve($this->track('frenetshipping', 'AA123456789BR')));
+    }
+
+    /**
+     * Confirms values that are not text read as blank, so they are cleared instead of saved.
+     *
+     * @return void
+     */
+    public function testShouldReadTheUrlAsBlankWhenItIsNotText(): void
     {
         $resolver = new RequestTrackingUrlResolver($this->request([
             'tracking' => [

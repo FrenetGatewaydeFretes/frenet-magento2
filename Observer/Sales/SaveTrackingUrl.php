@@ -55,7 +55,13 @@ class SaveTrackingUrl implements ObserverInterface
         }
 
         $url = $this->resolver->resolve($track);
+        if ($url === null) {
+            return;
+        }
+
         if ($url === '') {
+            $this->trackUrl->clear($track);
+
             return;
         }
 

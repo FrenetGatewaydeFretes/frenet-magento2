@@ -65,4 +65,17 @@ class ShipmentTrackUrlTest extends TestCase
 
         (new ShipmentTrackUrl())->set($track, 'https://a.example/1');
     }
+
+    /**
+     * Confirms clearing removes the URL from the track data, so nothing is written to the column.
+     *
+     * @return void
+     */
+    public function testShouldRemoveTheUrlFromTheTrack(): void
+    {
+        $track = $this->createMock(Track::class);
+        $track->expects($this->once())->method('unsetData')->with('frenet_tracking_url');
+
+        (new ShipmentTrackUrl())->clear($track);
+    }
 }

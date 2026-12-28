@@ -51,4 +51,16 @@ class ShipmentTrackUrl
     {
         $track->setData(self::COLUMN, $url);
     }
+
+    /**
+     * Removes the tracking URL from the track, so a blank or unreadable value posted by the form is never saved.
+     *
+     * @param Track $track
+     *
+     * @return void
+     */
+    public function clear(Track $track): void
+    {
+        $track->unsetData(self::COLUMN);
+    }
 }
