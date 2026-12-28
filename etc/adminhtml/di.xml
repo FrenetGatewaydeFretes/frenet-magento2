@@ -1,0 +1,17 @@
+<?xml version="1.0"?>
+<!--
+  Frenet_Shipping
+
+  @vendor    Frenet
+  @package   Shipping
+
+  @copyright © 2026 Diego M. Miyabara. All rights reserved.
+  @author    Diego M. Miyabara <diego.miyabara@frenet.com.br>
+  -->
+<config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="urn:magento:framework:ObjectManager/etc/config.xsd">
+    <type name="Magento\Shipping\Controller\Adminhtml\Order\Shipment\AddTrack">
+        <plugin name="frenet_shipping_add_track_url_validation"
+                type="Frenet\Shipping\Plugin\Shipping\AddTrackUrlValidation"/>
+    </type>
+</config>

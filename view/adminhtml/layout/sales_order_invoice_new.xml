@@ -1,0 +1,22 @@
+<?xml version="1.0"?>
+<!--
+  Frenet_Shipping
+
+  @vendor    Frenet
+  @package   Shipping
+
+  @copyright © 2026 Diego M. Miyabara. All rights reserved.
+  @author    Diego M. Miyabara <diego.miyabara@frenet.com.br>
+  -->
+<page xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="urn:magento:framework:View/Layout/etc/page_configuration.xsd">
+    <head>
+        <css src="Frenet_Shipping::css/tracking.css"/>
+    </head>
+    <body>
+        <referenceBlock name="tracking" template="Frenet_Shipping::order/tracking.phtml">
+            <arguments>
+                <argument name="frenet_tracking_urls" xsi:type="object">Frenet\Shipping\ViewModel\Adminhtml\ShipmentTrackingUrls</argument>
+            </arguments>
+        </referenceBlock>
+    </body>
+</page>

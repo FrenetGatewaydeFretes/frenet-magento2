@@ -1,0 +1,15 @@
+<?xml version="1.0"?>
+<!--
+  Frenet_Shipping
+
+  @vendor    Frenet
+  @package   Shipping
+
+  @copyright © 2026 Diego M. Miyabara. All rights reserved.
+  @author    Diego M. Miyabara <diego.miyabara@frenet.com.br>
+  -->
+<config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="urn:magento:framework:Event/etc/events.xsd">
+    <event name="sales_order_shipment_track_save_before">
+        <observer name="frenet_shipping_save_tracking_url" instance="Frenet\Shipping\Observer\Sales\SaveTrackingUrl"/>
+    </event>
+</config>
