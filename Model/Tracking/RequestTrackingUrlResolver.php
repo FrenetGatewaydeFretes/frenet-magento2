@@ -14,7 +14,8 @@ declare(strict_types=1);
 namespace Frenet\Shipping\Model\Tracking;
 
 use Magento\Framework\App\RequestInterface;
-use Magento\Sales\Api\Data\ShipmentTrackInterface;
+use Magento\Framework\Exception\LocalizedException;
+use Magento\Sales\Model\Order\Shipment\Track;
 
 /**
  * Finds the tracking URL typed next to a track number in the admin forms, which core drops when it builds the track.
@@ -37,11 +38,11 @@ class RequestTrackingUrlResolver
     /**
      * Returns the tracking URL posted for the track, an empty string when it was left blank, or null when not posted.
      *
-     * @param ShipmentTrackInterface $track
+     * @param Track $track
      *
      * @return string|null
      */
-    public function resolve(ShipmentTrackInterface $track): ?string
+    public function resolve(Track $track): ?string
     {
         $number = trim((string) $track->getTrackNumber());
         $carrier = (string) $track->getCarrierCode();
@@ -59,16 +60,49 @@ class RequestTrackingUrlResolver
             return null;
         }
 
-        foreach ($rows as $row) {
-            if (!is_array($row)) {
-                continue;
+        $matchingRows = array_values(array_filter(
+            $rows,
+            fn (mixed $row): bool => is_array($row)
+                && $this->matches($row['number'] ?? null, $row['carrier_code'] ?? null, $number, $carrier)
+        ));
+        if ($matchingRows === []) {
+            return null;
+        }
+
+        $position = count($matchingRows) > 1 ? $this->positionInShipment($track, $number, $carrier) : 0;
+        $row = $matchingRows[$position] ?? $matchingRows[0];
+
+        return $this->fieldValue($row[self::FIELD] ?? null);
+    }
+
+    /**
+     * Counts the tracks with the same number and carrier added to the shipment before this one.
+     *
+     * @param Track $track
+     * @param string $number
+     * @param string $carrier
+     *
+     * @return int
+     */
+    private function positionInShipment(Track $track, string $number, string $carrier): int
+    {
+        try {
+            $tracks = $track->getShipment()->getTracks() ?? [];
+        } catch (LocalizedException) {
+            return 0;
+        }
+
+        $position = 0;
+        foreach ($tracks as $shipmentTrack) {
+            if ($shipmentTrack === $track) {
+                return $position;
             }
-            if ($this->matches($row['number'] ?? null, $row['carrier_code'] ?? null, $number, $carrier)) {
-                return $this->fieldValue($row[self::FIELD] ?? null);
+            if ($this->matches($shipmentTrack->getTrackNumber(), $shipmentTrack->getCarrierCode(), $number, $carrier)) {
+                $position++;
             }
         }
 
-        return null;
+        return 0;
     }
 
     /**

@@ -15,7 +15,10 @@ namespace Frenet\Shipping\Test\Unit\Model\Tracking;
 
 use Frenet\Shipping\Model\Tracking\RequestTrackingUrlResolver;
 use Magento\Framework\App\RequestInterface;
-use Magento\Sales\Api\Data\ShipmentTrackInterface;
+use Magento\Framework\Exception\LocalizedException;
+use Magento\Sales\Model\Order\Shipment;
+use Magento\Sales\Model\Order\Shipment\Track;
+use PHPUnit\Framework\MockObject\Stub;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -70,6 +73,52 @@ class RequestTrackingUrlResolverTest extends TestCase
             $resolver->resolve($this->track('frenetshipping', 'AA123456789BR'))
         );
         $this->assertSame('', $resolver->resolve($this->track('frenetshipping', 'BB987654321BR')));
+    }
+
+    /**
+     * Confirms repeated number and carrier rows go to the tracks in the order they were added to the shipment.
+     *
+     * @return void
+     */
+    public function testShouldGiveEachRepeatedTrackTheRowAtItsPosition(): void
+    {
+        $resolver = new RequestTrackingUrlResolver($this->request([
+            'tracking' => [
+                ['carrier_code' => 'frenetshipping', 'number' => 'AA1BR', 'frenet_tracking_url' => 'https://x.c/1'],
+                ['carrier_code' => 'frenetshipping', 'number' => 'BB2BR', 'frenet_tracking_url' => 'https://y.c/2'],
+                ['carrier_code' => 'frenetshipping', 'number' => 'AA1BR', 'frenet_tracking_url' => 'https://x.c/3'],
+            ],
+        ]));
+        $first = $this->track('frenetshipping', 'AA1BR');
+        $other = $this->track('frenetshipping', 'BB2BR');
+        $second = $this->track('frenetshipping', 'AA1BR');
+        $shipment = $this->createStub(Shipment::class);
+        $shipment->method('getTracks')->willReturn([$first, $other, $second]);
+        foreach ([$first, $other, $second] as $track) {
+            $track->method('getShipment')->willReturn($shipment);
+        }
+
+        $this->assertSame('https://x.c/1', $resolver->resolve($first));
+        $this->assertSame('https://x.c/3', $resolver->resolve($second));
+    }
+
+    /**
+     * Confirms the first repeated row is used when the shipment of the track cannot be read.
+     *
+     * @return void
+     */
+    public function testShouldUseTheFirstRepeatedRowWhenTheShipmentIsUnknown(): void
+    {
+        $resolver = new RequestTrackingUrlResolver($this->request([
+            'tracking' => [
+                ['carrier_code' => 'frenetshipping', 'number' => 'AA1BR', 'frenet_tracking_url' => 'https://x.c/1'],
+                ['carrier_code' => 'frenetshipping', 'number' => 'AA1BR', 'frenet_tracking_url' => 'https://x.c/2'],
+            ],
+        ]));
+        $track = $this->track('frenetshipping', 'AA1BR');
+        $track->method('getShipment')->willThrowException(new LocalizedException(__('no shipment')));
+
+        $this->assertSame('https://x.c/1', $resolver->resolve($track));
     }
 
     /**
@@ -144,11 +193,11 @@ class RequestTrackingUrlResolverTest extends TestCase
      * @param string $carrier
      * @param string $number
      *
-     * @return ShipmentTrackInterface
+     * @return Track&Stub
      */
-    private function track(string $carrier, string $number): ShipmentTrackInterface
+    private function track(string $carrier, string $number): Track
     {
-        $track = $this->createStub(ShipmentTrackInterface::class);
+        $track = $this->createStub(Track::class);
         $track->method('getCarrierCode')->willReturn($carrier);
         $track->method('getTrackNumber')->willReturn($number);
 
