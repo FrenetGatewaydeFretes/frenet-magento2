@@ -176,7 +176,7 @@ class PayloadBuilder
         return [
             'Name' => $info('name') ?: 'Loja',
             'Phone' => $info('phone'),
-            'Document' => (string) preg_replace('/\D/', '', $info('merchant_vat_number')),
+            'Document' => $this->documents->normalize($info('merchant_vat_number')),
             'Address' => $address,
         ];
     }
