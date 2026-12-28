@@ -5,13 +5,18 @@
  */
 
 // phpcs:disable PHPCompatibility.Miscellaneous.RemovedAlternativePHPTags.MaybeASPOpenTagFound
+use Frenet\Shipping\ViewModel\Adminhtml\ShipmentTrackingUrls;
+use Magento\Framework\Escaper;
+use Magento\Framework\View\Helper\SecureHtmlRenderer;
+use Magento\Shipping\Block\Adminhtml\Order\Tracking;
+
 /**
- * @var $block Magento\Shipping\Block\Adminhtml\Order\Tracking
- * @var \Magento\Framework\View\Helper\SecureHtmlRenderer $secureRenderer
- * @var $escaper \Magento\Framework\Escaper
+ * @var Tracking $block
+ * @var SecureHtmlRenderer $secureRenderer
+ * @var Escaper $escaper
  */
 
-/** @var \Frenet\Shipping\ViewModel\Adminhtml\ShipmentTrackingUrls $frenetTrackingUrls */
+/** @var ShipmentTrackingUrls $frenetTrackingUrls */
 $frenetTrackingUrls = $block->getData('frenet_tracking_urls');
 $frenetUrlField = $frenetTrackingUrls->getFieldName();
 ?>
