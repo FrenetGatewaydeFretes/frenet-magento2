@@ -1,0 +1,16 @@
+<?xml version="1.0"?>
+<!--
+  Frenet_Shipping
+
+  @vendor    Frenet
+  @package   Shipping
+
+  @copyright © 2026 Diego M. Miyabara. All rights reserved.
+  @author    Diego M. Miyabara <diego.miyabara@frenet.com.br>
+  -->
+<config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="urn:magento:framework:Api/etc/extension_attributes.xsd">
+    <extension_attributes for="Magento\Sales\Api\Data\OrderInterface">
+        <attribute code="frenet_tracking_code" type="string"/>
+        <attribute code="frenet_tracking_url" type="string"/>
+    </extension_attributes>
+</config>
