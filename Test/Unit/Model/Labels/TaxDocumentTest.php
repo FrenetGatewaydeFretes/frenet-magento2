@@ -50,4 +50,18 @@ class TaxDocumentTest extends TestCase
         $this->assertSame('52998224725', (new TaxDocument())->normalize('529.982.247-25'));
         $this->assertSame('12ABC34501DE35', (new TaxDocument())->normalize('12.abc.345/01de-35'));
     }
+
+    public function testAcceptsDocumentTypedAfterItsLabel(): void
+    {
+        $this->assertTrue((new TaxDocument())->isValid('CPF: 529.982.247-25'));
+        $this->assertSame('52998224725', (new TaxDocument())->normalize('CPF: 529.982.247-25'));
+        $this->assertSame('11222333000181', (new TaxDocument())->normalize('CNPJ 11.222.333/0001-81'));
+        $this->assertSame('12ABC34501DE35', (new TaxDocument())->normalize('cnpj: 12.ABC.345/01DE-35'));
+    }
+
+    public function testNormalizeKeepsOnlyTheDigitsOfAnInvalidDocument(): void
+    {
+        $this->assertSame('123', (new TaxDocument())->normalize('CNPJ 1.2.3'));
+        $this->assertSame('', (new TaxDocument())->normalize('n/a'));
+    }
 }
