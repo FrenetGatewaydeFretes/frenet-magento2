@@ -20,14 +20,14 @@ class TaxDocument
     private const CNPJ = '/^[A-Z0-9]{12}\d{2}$/';
 
     /**
-     * Keeps only the letters and digits of a typed document, in upper case ("123.456.789-09", "12.abc.345/01de-35").
+     * The valid CPF/CNPJ of a typed document ("CPF: 123.456.789-09", "12.abc.345/01de-35"), else only its digits.
      *
      * @param string $document
      * @return string
      */
     public function normalize(string $document): string
     {
-        return strtoupper((string) preg_replace('/[^A-Za-z0-9]/', '', $document));
+        return $this->match($document) ?? (string) preg_replace('/\D/', '', $document);
     }
 
     /**
@@ -38,7 +38,39 @@ class TaxDocument
      */
     public function isValid(string $document): bool
     {
-        $document = $this->normalize($document);
+        return $this->match($document) !== null;
+    }
+
+    /**
+     * The CPF/CNPJ read from the digits, or from the letters and digits without a leading "CPF"/"CNPJ"; null if none.
+     *
+     * @param string $document
+     * @return string|null
+     */
+    private function match(string $document): ?string
+    {
+        $digits = (string) preg_replace('/\D/', '', $document);
+        $chars = (string) preg_replace(
+            '/^(CNPJ|CPF)/',
+            '',
+            strtoupper((string) preg_replace('/[^A-Za-z0-9]/', '', $document))
+        );
+        foreach ([$digits, $chars] as $candidate) {
+            if ($this->valid($candidate)) {
+                return $candidate;
+            }
+        }
+        return null;
+    }
+
+    /**
+     * Whether a document of letters and digits only is a CPF or a CNPJ with correct check digits.
+     *
+     * @param string $document
+     * @return bool
+     */
+    private function valid(string $document): bool
+    {
         if (preg_match(self::CPF, $document)) {
             return !$this->repeated($document) && $this->checks($document, 9, 10) && $this->checks($document, 10, 11);
         }
